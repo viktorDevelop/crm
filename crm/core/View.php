@@ -1,53 +1,56 @@
 <?php
 namespace crm\core;
 
-/**
- *  @method View render($path)
- */
 class View
 {
-    private $data = [];
     private static $instance;
 
-    private function __construct() {}
+    protected array $data = [];
 
-    public static function getInstance()
+    protected function __construct()
     {
-        if (!isset(self::$instance)) {
+    }
+
+    public function getComponents()
+    {
+        return $this->data;
+    }
+
+    public static function getInstance():self
+    {
+        if (!isset(self::$instance))
+        {
             $cl = __CLASS__;
             self::$instance = new $cl;
         }
+
         return self::$instance;
     }
 
-    public function __set($k,$v)
+    public function __set(string $name, $value): void
     {
-        $this->data[$k] = $v;
+       $this->data[$name] = $value;
     }
 
-    /**
-     * @param $view
-     *
-     * @return false|string
-     *
-     */
-    public function render($view ='')
+    public function __get(string $name)
     {
-        foreach ($this->data as $key => $value) {
-            $$key = $value;
+       return $this->data[$name] ?? null;
+    }
+
+    public function render( string $tmp)
+    {
+        foreach ($this->data as $k => $value)
+        {
+            $$k = $value;
         }
+        $file = $_SERVER['DOCUMENT_ROOT'].'/templates/'.$tmp.'/template.php';
         ob_start();
-        $path = $_SERVER['DOCUMENT_ROOT'].'/templates/'.$view.'/template.php';
-
-        if (file_exists($path)) {
-            include $path;
-        }else{
-            echo "404";
-        }
-
+        include $file;
         $content = ob_get_contents();
         ob_clean();
         return $content;
+
     }
+
 
 }

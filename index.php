@@ -1,75 +1,80 @@
 <?php
 include $_SERVER['DOCUMENT_ROOT'].'/init.php';
-//$routes = include $_SERVER['DOCUMENT_ROOT'].'/crm/routes.php';
 
-//include $_SERVER['DOCUMENT_ROOT'].'/templates/template.php';
-//(new \crm\core\Router($routes));
+$arTemplateTable = [
+    [
+        'id'=>1,
+        'name'=>'blog',
+        'path'=>'templates/blog',
+        'aria_section'=>[
+            'header',
+            'top_menu',
+            'content',
+            'footer',
+        ]
+    ]
+];
 
-$page = ( !isset($_GET['page']) || empty($_GET['page']) ) ? 'index': $_GET['page'];
+$arRoutesTable = [
+    [
+        'id'=>1,
+        'path'=>"blog",
+        'type'=>'catalog',
+        'rule'=>'category_code=$1&post_code=$2',
+        'state'=>[
+            'default'=>['object'=>CategoryComponent::class,'setting'=>[]],
+            'category_code'=>['object'=>PostsElementsComponent::class,'setting'=>[] ],
+            'post_code'=>['object'=>PostElementComponent::class,'setting'=>[] ]
+        ]
+    ],
+    [
+        'id'=>2,
+        'path'=>"about",
+        'type'=>'section',
+        'rule'=>'section_code=$1',
+
+        'state'=>[
+            'default'=>['object'=>SectionContent::class,'setting'=>[]]
+        ]
+    ]
+];
 
 
 
-class Template
+class PageController
 {
-    protected $tmpName;
-    protected $templateData = [];
-    protected $tmp;
-    public function __construct($tmpName)
+    public static function run($arRoutesTable = [])
     {
-        $this->tmpName = $tmpName;
-    }
+        $page = new self();
+        $uri = $_SERVER['REQUEST_URI'];
+        $uri_params = '(?:/([a-z0-9-]+)?)';
 
-    public function render($path,$data = [])
-    {
-        $path = str_replace('.','/',$path);
-        $path = '/'.$path;
-        foreach ($data as $k=>$v)
+        foreach ($arRoutesTable as $k => $route)
         {
-            $$k = $v;
+            $path = "#^/{$route['path']}/?(.*)$#i";
+            if (preg_match($path,$uri))
+            {
+                parse_str($route['rule'],$u);
+
+                $r = "#^/{$route['path']}/?".implode('/?',array_fill(0,count($u),$uri_params))."/?$#i";
+                if(preg_match($r,$uri))
+                {
+                    $cRule =  preg_replace($r,$route['rule'],$uri);
+                    break;
+                }
+            }
         }
-        ob_start();
-        $path = $_SERVER['DOCUMENT_ROOT'].'/templates/'.$this->tmpName.$path.'/template.php';
-        if (file_exists($path))
-            include $path;
-        $content = ob_get_contents();
-        ob_clean();
 
-        return $content;
+        parse_str($cRule,$requestParams);
+        send2Log($route);
+
     }
 
-    public function setTitle($title)
+    public function parseUrl($path = '')
     {
-        $v = $this->render('');
-        $this->tmp = str_replace('#title#',$title,$v);
 
     }
-
-    public function setContent($view,$data = [])
-    {
-        $vc = $this->render($view,$data);
-        $this->tmp = str_replace('#content#',$vc, $this->tmp);
-    }
-
-    public function show()
-    {
-        echo $this->tmp;
-    }
-
 
 }
 
-
-
-$tmp = new Template('blog');
-
-$tmp->setTitle('category title');
-
-$gal = new Template('blog');
-$gallery = $gal->render('category.gallery',['arResult'=>['gall']]);
-
-$tmp->setContent('category.list',['arResult'=>'data category list','gallery'=>$gallery]);
-
-$tmp->show();
-
-
-
+PageController::run($arRoutesTable);

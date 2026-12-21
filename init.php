@@ -9,6 +9,14 @@ spl_autoload_register(function ($class){
 
 });
 
+function send2Log($ar = [])
+{
+    if (!$ar) return false;
+    echo '<pre>';
+    print_r($ar);
+    echo '</pre>';
+}
+
 //ini_set('display_errors', 1);
 //error_reporting(E_ALL);
 //

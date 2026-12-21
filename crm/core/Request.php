@@ -1,30 +1,57 @@
 <?php
+
 namespace crm\core;
 
 class Request
 {
-    private $params;
-    public function set($params = [])
+    protected array $arParams = [];
+    public function __construct(array $arParams = [])
     {
-        $this->params = $params;
+
+        $this->arParams = $arParams;
     }
 
-    public function get($key = '')
+    public function getUrlParams(string $name = '',string $default = '')
     {
-        if ($this->params){
-            if (key_exists($key,$this->params))
-                return $this->params[$key];
-        }
-        return  $this->params;
+        if (!$name) return $this->arParams;
+
+        $res =   $this->arParams[$name] ?? false;
+        if (!$res && !$default ) return  $default;
+
     }
 
-    public function post($key='')
+    public function getParams($name = '',$default = '')
     {
-       $post = file_get_contents('php://input');
-       $arPost = json_decode($post,true);
+        if ($name)
+            return $_GET[$name] ?? $default;
+        return $_GET;
+    }
+
+    public function inputData(string $key = '')
+    {
+        $post = file_get_contents('php://input');
+        $arPost = json_decode($post,true);
+
+        if (empty($key))
+            return $arPost;
         if ($arPost && $key && key_exists($key,$arPost))
             return $arPost[$key];
         else
-         return $arPost;
+            return null;
     }
+
+    public function getFormData($key='')
+    {
+        $arPost = [];
+        $arPost = $_POST;
+
+        if (empty($key))
+            return $arPost;
+        if ($arPost && $key && key_exists($key,$arPost))
+            return $arPost[$key];
+        else
+            return null;
+    }
+
+
 }
