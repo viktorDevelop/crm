@@ -7,10 +7,14 @@ use crm\core\PrototypeModel;
 class ComponentParams extends PrototypeModel
 {
     public ?int $id;
-    public int $aria_section_id;
+
     public int $page_id;
     public  string $object;
-    public string $setting;
+    public string $lable;
+    public string $request_param;
+    public int $is_catalog;
+    public string $params;
+    public string $view;
 
     protected function getTable(): string
     {

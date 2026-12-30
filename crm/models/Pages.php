@@ -9,8 +9,8 @@ class  Pages extends PrototypeModel
     public int $template_id;
     public string $content;
     public string $title;
-    public string $index_state;
-    public string $detail_state;
+    public string $code;
+    public string $content_area;
     public string $rule;
     protected function getTable(): string
     {

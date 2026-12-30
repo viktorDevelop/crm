@@ -13,11 +13,11 @@ class Request
 
     public function getUrlParams(string $name = '',string $default = '')
     {
-        if (!$name) return $this->arParams;
-
-        $res =   $this->arParams[$name] ?? false;
-        if (!$res && !$default ) return  $default;
-
+        if (key_exists($name,$this->arParams))
+        {
+            return $this->arParams[$name];
+        }
+        return false;
     }
 
     public function getParams($name = '',$default = '')
